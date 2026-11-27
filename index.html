@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EM Designer e Epilação - Agendamento</title>
+  <meta name="theme-color" content="#881337">
+  <script src="https://tailwindcss.com"></script>
+</head>
+<body class="bg-stone-50 text-stone-800 font-sans pb-10">
+
+  <header class="bg-gradient-to-r from-rose-900 to-rose-700 text-white p-6 rounded-b-3xl shadow-md text-center">
+    <h1 class="text-2xl font-bold tracking-wide">EM Designer e Epilação</h1>
+    <p class="text-rose-100 text-sm mt-1">Agende seu horário online</p>
+  </header>
+
+  <main class="max-w-md mx-auto p-4 space-y-6 mt-2">
+
+    <section class="bg-white p-5 rounded-2xl shadow-sm border border-stone-100">
+      <h2 class="font-bold text-lg text-rose-900 mb-3">1. Escolha o procedimento</h2>
+      <div id="lista-servicos" class="space-y-3"></div>
+    </section>
+
+    <section class="bg-white p-5 rounded-2xl shadow-sm border border-stone-100">
+      <h2 class="font-bold text-lg text-rose-900 mb-3">2. Data e Horário</h2>
+      <input type="date" id="data-agendamento" class="w-full p-3 border border-stone-300 rounded-xl mb-4 focus:outline-none focus:border-rose-700">
+      <div id="lista-horarios" class="grid grid-cols-3 gap-2"></div>
+    </section>
+
+    <section class="bg-white p-5 rounded-2xl shadow-sm border border-stone-100">
+      <h2 class="font-bold text-lg text-rose-900 mb-3">3. Seus dados</h2>
+      <input type="text" id="nome-cliente" placeholder="Seu nome completo" class="w-full p-3 border border-stone-300 rounded-xl mb-3 focus:outline-none focus:border-rose-700">
+      <input type="tel" id="whats-cliente" placeholder="Seu WhatsApp (com DDD)" class="w-full p-3 border border-stone-300 rounded-xl focus:outline-none focus:border-rose-700">
+    </section>
+
+    <button onclick="irParaPagamento()" class="w-full bg-rose-800 hover:bg-rose-900 text-white font-bold py-4 rounded-2xl shadow-lg transition">
+      Continuar para Pagamento Pix
+    </button>
+
+    <section id="tela-pix" class="hidden bg-white p-6 rounded-2xl shadow-md border-2 border-rose-700 text-center space-y-4">
+      <div class="bg-amber-50 text-amber-800 text-xs p-3 rounded-xl font-medium">
+        O horário só será confirmado após o pagamento do Pix abaixo.
+      </div>
+      <h3 class="font-bold text-lg text-stone-800">Pague via Pix para confirmar</h3>
+      <p id="resumo-pedido" class="text-sm text-stone-600"></p>
+      <div class="bg-stone-100 p-4 rounded-xl">
+        <p class="text-xs text-stone-500 mb-1">Chave Pix (Copia e Cola):</p>
+        <p id="chave-pix" class="font-mono text-sm font-bold text-stone-800 break-all select-all">SUA-CHAVE-PIX-AQUI</p>
+      </div>
+      <button onclick="copiarPix()" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-xl shadow">
+        Copiar Chave Pix
+      </button>
+    </section>
+
+  </main>
+
+  <script>
+    const servicos = [
+      { id: 1, nome: "Design de Sobrancelhas", preco: "R$ 35,00", duracao: "30 min" },
+      { id: 2, nome: "Design com Henna", preco: "R$ 50,00", duracao: "45 min" },
+      { id: 3, nome: "Epilação Facial / Buço", preco: "R$ 20,00", duracao: "20 min" },
+      { id: 4, nome: "Brow Lamination", preco: "R$ 100,00", duracao: "1h" }
+    ];
+
+    const horariosDisponiveis = ["09:00", "10:00", "11:00", "14:00", "15:00", "16:00", "17:00"];
+    let servicoSelecionado = null;
+    let horarioSelecionado = null;
+
+    const containerServicos = document.getElementById("lista-servicos");
+    servicos.forEach(s => {
+      const btn = document.createElement("div");
+      btn.className = "p-3 border rounded-xl cursor-pointer flex justify-between items-center hover:border-rose-700 transition";
+      btn.innerHTML = `<div><p class="font-semibold">${s.nome}</p><p class="text-xs text-stone-500">${s.duracao}</p></div><span class="font-bold text-rose-800">${s.preco}</span>`;
+      btn.onclick = () => {
+        document.querySelectorAll("#lista-servicos div").forEach(el => el.classList.remove("bg-rose-50", "border-rose-700"));
+        btn.classList.add("bg-rose-50", "border-rose-700");
+        servicoSelecionado = s;
+      };
+      containerServicos.appendChild(btn);
+    });
+
+    const containerHorarios = document.getElementById("lista-horarios");
+    horariosDisponiveis.forEach(h => {
+      const btn = document.createElement("button");
+      btn.className = "py-2 border rounded-xl text-sm font-medium hover:border-rose-700 transition";
+      btn.innerText = h;
+      btn.onclick = () => {
+        document.querySelectorAll("#lista-horarios button").forEach(el => el.classList.remove("bg-rose-800", "text-white"));
+        btn.classList.add("bg-rose-800", "text-white");
+        horarioSelecionado = h;
+      };
+      containerHorarios.appendChild(btn);
+    });
+
+    function irParaPagamento() {
+      const data = document.getElementById("data-agendamento").value;
+      const nome = document.getElementById("nome-cliente").value;
+      const whats = document.getElementById("whats-cliente").value;
+
+      if (!servicoSelecionado || !data || !horarioSelecionado || !nome || !whats) {
+        alert("Por favor, preencha todas as etapas antes de continuar!");
+        return;
+      }
+
+      document.getElementById("resumo-pedido").innerText = `${nome} - ${servicoSelecionado.nome} (${servicoSelecionado.preco}) dia ${data.split('-').reverse().join('/')} às ${horarioSelecionado}`;
+      document.getElementById("tela-pix").classList.remove("hidden");
+      document.getElementById("tela-pix").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function copiarPix() {
+      const chave = document.getElementById("chave-pix").innerText;
+      navigator.clipboard.writeText(chave);
+      alert("Chave Pix copiada! Após o pagamento, envie o comprovante no WhatsApp para confirmar.");
+    }
+  </script>
+</body>
+</html>
